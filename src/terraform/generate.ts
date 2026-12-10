@@ -158,6 +158,65 @@ const MAPPERS: Record<string, Mapper> = {
       },
     };
   },
+  // RouteTable/SecurityList/NetworkSecurityGroup: rule bodies (route_rules,
+  // ingress/egress rules) are repeated blocks, which the generator's single
+  // nested-block-per-key model can't render faithfully — left for manual
+  // review rather than emitted incorrectly.
+  RouteTable: (r) => {
+    const a = r.attributes ?? {};
+    return {
+      tfType: "oci_core_route_table",
+      attrs: {
+        compartment_id: compartmentRef(r),
+        vcn_id: a.vcnId ? ref(`oci_core_vcn.${sanitizeName(String(a.vcnId))}.id`) : undefined,
+        display_name: r.displayName ?? a.displayName,
+      },
+    };
+  },
+  SecurityList: (r) => {
+    const a = r.attributes ?? {};
+    return {
+      tfType: "oci_core_security_list",
+      attrs: {
+        compartment_id: compartmentRef(r),
+        vcn_id: a.vcnId ? ref(`oci_core_vcn.${sanitizeName(String(a.vcnId))}.id`) : undefined,
+        display_name: r.displayName ?? a.displayName,
+      },
+    };
+  },
+  NetworkSecurityGroup: (r) => {
+    const a = r.attributes ?? {};
+    return {
+      tfType: "oci_core_network_security_group",
+      attrs: {
+        compartment_id: compartmentRef(r),
+        vcn_id: a.vcnId ? ref(`oci_core_vcn.${sanitizeName(String(a.vcnId))}.id`) : undefined,
+        display_name: r.displayName ?? a.displayName,
+      },
+    };
+  },
+  Drg: (r) => {
+    const a = r.attributes ?? {};
+    return {
+      tfType: "oci_core_drg",
+      attrs: {
+        compartment_id: compartmentRef(r),
+        display_name: r.displayName ?? a.displayName,
+      },
+    };
+  },
+  Policy: (r) => {
+    const a = r.attributes ?? {};
+    return {
+      tfType: "oci_identity_policy",
+      attrs: {
+        compartment_id: compartmentRef(r),
+        name: r.displayName ?? a.name,
+        description: a.description ?? r.displayName ?? a.name,
+        statements: a.statements,
+      },
+    };
+  },
 };
 
 /**
