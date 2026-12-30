@@ -11,7 +11,7 @@ Think of it as a Playwright-MCP for your cloud: instead of rebuilding infrastruc
 ## Features
 
 - **Live discovery** — compartments, regions, and any resource via OCI Resource Search.
-- **Terraform generation** — faithful HCL for known types (VCN, subnet, instance, bucket, compartment) and annotated skeletons for the rest; whole-compartment modules with provider variables.
+- **Terraform generation** — faithful HCL for known types (VCN, subnet, instance, bucket, compartment, route table, security list, network security group, DRG, IAM policy) and annotated skeletons for the rest; whole-compartment modules with provider variables.
 - **Dependency graph** — nodes/edges plus a suggested provisioning order (dependencies first).
 - **Secrets never reach the model** — every payload is redacted before return.
 - **Security flags** — access modes, compartment/region allowlists, provisioning gate, dry-run, and JSON audit logging (see below).
@@ -127,7 +127,10 @@ npm run typecheck
 ## Roadmap
 
 - `terraform plan` / `apply` execution behind `read-write`/`admin` + `OCI_ALLOW_APPLY`.
-- More resource-type mappers (load balancers, databases, DRGs, IAM policies).
+- More resource-type mappers (load balancers, database systems). Route tables, security lists,
+  network security groups, DRGs, and IAM policies are now mapped — this also closes the
+  dependency graph's previously-dangling `routeTableId` / `securityListIds` /
+  `networkSecurityGroupIds` references with real nodes.
 - Cross-environment drift comparison.
 
 ## Publishing

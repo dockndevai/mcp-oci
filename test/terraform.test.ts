@@ -67,6 +67,73 @@ describe("generateTerraform", () => {
     expect(hcl).toContain("create_vnic_details {");
   });
 
+  it("maps a route table referencing its VCN", () => {
+    const r: OciResource = {
+      resourceType: "RouteTable",
+      identifier: "ocid1.routetable.oc1..rt",
+      displayName: "prod-rt",
+      attributes: { vcnId: "ocid1.vcn.oc1..myvcn" },
+    };
+    const { hcl, recognized } = generateTerraform(r);
+    expect(recognized).toBe(true);
+    expect(hcl).toContain('resource "oci_core_route_table" "prod_rt"');
+    expect(hcl).toContain("vcn_id = oci_core_vcn.myvcn.id");
+  });
+
+  it("maps a security list referencing its VCN", () => {
+    const r: OciResource = {
+      resourceType: "SecurityList",
+      identifier: "ocid1.securitylist.oc1..sl",
+      displayName: "default-sl",
+      attributes: { vcnId: "ocid1.vcn.oc1..myvcn" },
+    };
+    const { hcl, recognized } = generateTerraform(r);
+    expect(recognized).toBe(true);
+    expect(hcl).toContain('resource "oci_core_security_list" "default_sl"');
+    expect(hcl).toContain("vcn_id = oci_core_vcn.myvcn.id");
+  });
+
+  it("maps a network security group referencing its VCN", () => {
+    const r: OciResource = {
+      resourceType: "NetworkSecurityGroup",
+      identifier: "ocid1.networksecuritygroup.oc1..nsg",
+      displayName: "app-nsg",
+      attributes: { vcnId: "ocid1.vcn.oc1..myvcn" },
+    };
+    const { hcl, recognized } = generateTerraform(r);
+    expect(recognized).toBe(true);
+    expect(hcl).toContain('resource "oci_core_network_security_group" "app_nsg"');
+    expect(hcl).toContain("vcn_id = oci_core_vcn.myvcn.id");
+  });
+
+  it("maps a DRG", () => {
+    const r: OciResource = {
+      resourceType: "Drg",
+      identifier: "ocid1.drg.oc1..drg",
+      displayName: "hub-drg",
+      compartmentId: "ocid1.compartment.oc1..c",
+    };
+    const { hcl, recognized } = generateTerraform(r);
+    expect(recognized).toBe(true);
+    expect(hcl).toContain('resource "oci_core_drg" "hub_drg"');
+    expect(hcl).toContain("compartment_id = var.compartment_ocid");
+  });
+
+  it("maps an IAM policy with its statements", () => {
+    const r: OciResource = {
+      resourceType: "Policy",
+      identifier: "ocid1.policy.oc1..pol",
+      displayName: "network-admins",
+      compartmentId: "ocid1.compartment.oc1..c",
+      attributes: { statements: ["Allow group NetworkAdmins to manage virtual-network-family in compartment net"] },
+    };
+    const { hcl, recognized } = generateTerraform(r);
+    expect(recognized).toBe(true);
+    expect(hcl).toContain('resource "oci_identity_policy" "network_admins"');
+    expect(hcl).toContain("statements = [");
+    expect(hcl).toContain("Allow group NetworkAdmins");
+  });
+
   it("falls back to an annotated skeleton for unknown types", () => {
     const { hcl, recognized } = generateTerraform({
       resourceType: "AutonomousDatabase",

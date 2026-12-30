@@ -133,6 +133,36 @@ export class OciClient {
         displayName = r.instance.displayName;
         break;
       }
+      case "RouteTable": {
+        const r = await this.network!.getRouteTable({ rtId: ocid });
+        attributes = r.routeTable as unknown as Record<string, unknown>;
+        displayName = r.routeTable.displayName;
+        break;
+      }
+      case "SecurityList": {
+        const r = await this.network!.getSecurityList({ securityListId: ocid });
+        attributes = r.securityList as unknown as Record<string, unknown>;
+        displayName = r.securityList.displayName;
+        break;
+      }
+      case "NetworkSecurityGroup": {
+        const r = await this.network!.getNetworkSecurityGroup({ networkSecurityGroupId: ocid });
+        attributes = r.networkSecurityGroup as unknown as Record<string, unknown>;
+        displayName = r.networkSecurityGroup.displayName;
+        break;
+      }
+      case "Drg": {
+        const r = await this.network!.getDrg({ drgId: ocid });
+        attributes = r.drg as unknown as Record<string, unknown>;
+        displayName = r.drg.displayName;
+        break;
+      }
+      case "Policy": {
+        const r = await this.identity!.getPolicy({ policyId: ocid });
+        attributes = r.policy as unknown as Record<string, unknown>;
+        displayName = r.policy.name;
+        break;
+      }
       default:
         // Unknown type: return the identifier so the generator emits a skeleton.
         break;
